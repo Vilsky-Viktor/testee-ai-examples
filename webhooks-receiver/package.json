@@ -1,0 +1,12 @@
+{
+  "name": "testee-webhooks-receiver",
+  "private": true,
+  "type": "module",
+  "description": "Receive testee webhooks and verify their signatures, with no framework.",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node --env-file=.env server.mjs",
+    "self-check": "node self-check.mjs",
+    "send-test-event": "node --env-file=.env send-test-event.mjs"
+  }
+}
