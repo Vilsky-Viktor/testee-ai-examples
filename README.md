@@ -6,10 +6,10 @@ public REST API, webhooks and the Embed SDK. Copy one, add your API key, run it.
 
 | Example | What it does | Language |
 | --- | --- | --- |
-| [api-quickstart](api-quickstart) | Creates (or finds) a candidate, invites them to a published interview and prints the invitation link | Node.js, Python, curl |
+| [api-quickstart](api-quickstart) | Creates (or finds) a candidate, invites them to a published interview and prints the invitation link; `--skip-sign-in` makes a link for the embed | Node.js, Python, curl |
 | [get-results](get-results) | Lists finished interviews and prints one session's score, per-block coverage and follow-up questions | Node.js, curl |
 | [webhooks-receiver](webhooks-receiver) | A no-framework HTTP server that verifies webhook signatures and handles each event | Node.js |
-| [embed-react](embed-react) | A Vite + React app that runs the interview inside your page and follows the Embed SDK's events | React |
+| [embed-react](embed-react) | A Vite + React app that runs the interview inside your page, with no sign-in (your site has already signed the candidate in), and follows the Embed SDK's events | React |
 
 The Node.js examples use only what Node.js has built in (`fetch`, `node:crypto`, `node:http`, `--env-file`): no npm
 packages. The React example needs Vite and React; the Python one needs `requests`.
@@ -25,7 +25,7 @@ packages. The React example needs Vite and React; the Python one needs `requests
    | api-quickstart | `interviews:read`, `candidates:write`, `invitations:write` (+ `invitations:read` to resend an open invitation) |
    | get-results | `invitations:read`, `results:read` |
    | webhooks-receiver | none for the signature (it uses the endpoint's signing secret); `results:read` to fetch results |
-   | embed-react | none in the page: the link comes from api-quickstart, and the site is allowed under Integrations → Embed |
+   | embed-react | none in the page: the link comes from `api-quickstart --skip-sign-in` (`skipSignIn: true`), and the site is allowed under Integrations → Embed |
 
 3. Copy the key. It starts with `aik_live_` and is shown only once. Put it in the example's `.env` (copied from
    `.env.example`), which git ignores. Never commit a key or put one in front-end code.
