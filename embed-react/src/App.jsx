@@ -35,7 +35,7 @@ export default function App() {
 
     switch (e.type) {
       case "ready": // The invitation opened in the frame.
-      case "login_required": // The candidate is asked for the code emailed to them.
+      case "login_required": // Only for a link made without skipSignIn: the candidate is asked for the emailed code.
       case "started": // The interview started: e.sessionId is the session to fetch results for later.
         setStatus(e.type);
         break;

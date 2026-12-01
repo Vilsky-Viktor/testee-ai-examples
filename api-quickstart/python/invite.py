@@ -73,10 +73,18 @@ def find_or_create_candidate(email, name):
         return err.body["candidateId"]
 
 
-def invite(candidate_id, interview_id):
-    """Invites the candidate; when they already have an open invitation to this interview, resends it for a new link."""
+def invite(candidate_id, interview_id, skip_sign_in):
+    """Invites the candidate; when they already have an open invitation to this interview, resends it for a new link.
+
+    skip_sign_in: your own site has already signed the candidate in (the Embed SDK case), so the link alone opens the
+    interview, with no code emailed to them.
+    """
+    body = {"candidateId": candidate_id, "interviewId": interview_id}
+
+    if skip_sign_in:
+        body["skipSignIn"] = True
     try:
-        return api("POST", "/invitations", {"candidateId": candidate_id, "interviewId": interview_id})
+        return api("POST", "/invitations", body)
     except ApiError as err:
         if err.code != "invitation_active":
             raise
@@ -91,19 +99,22 @@ def main():
     if not API_KEY:
         raise SystemExit("Set TESTEE_API_KEY (see ../.env.example).")
 
-    if len(sys.argv) < 2:
-        raise SystemExit('Usage: python invite.py <email> ["Full Name"]')
-    email = sys.argv[1]
-    name = sys.argv[2] if len(sys.argv) > 2 else email.split("@")[0]
+    skip_sign_in = "--skip-sign-in" in sys.argv[1:]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+
+    if not args:
+        raise SystemExit('Usage: python invite.py <email> ["Full Name"] [--skip-sign-in]')
+    email = args[0]
+    name = args[1] if len(args) > 1 else email.split("@")[0]
 
     interview = find_interview()
     print(f"Interview: {interview['title']} ({interview['id']}), {interview['durationMin']} min")
     candidate_id = find_or_create_candidate(email, name)
-    created = invite(candidate_id, interview["id"])
+    created = invite(candidate_id, interview["id"], skip_sign_in)
     invitation = created["invitation"]
 
     print(f"\nInvitation {invitation['id']} ({invitation['status']}), expires {invitation['expiresAt']}")
-    print("We've emailed the candidate. The link is shown only this once:")
+    print("The link alone signs the candidate in (no code). It is shown only this once:" if skip_sign_in else "We've emailed the candidate. The link is shown only this once:")
     print(created["link"])
 
 

@@ -1,6 +1,7 @@
 // Invite a candidate to a published testee interview and print their invitation link.
 //
 //   node --env-file=.env invite.mjs jane@example.com "Jane Doe"
+//   node --env-file=.env invite.mjs jane@example.com "Jane Doe" --skip-sign-in   (for the Embed SDK: no sign-in code)
 //
 // Needs Node.js 20.6+ (built-in fetch and --env-file) and an API key with
 // interviews:read, candidates:write and invitations:write (invitations:read too, to resend an open invitation).
@@ -58,10 +59,14 @@ async function findOrCreateCandidate(email, name) {
   }
 }
 
-/** Invites the candidate; when they already have an open invitation to this interview, resends it for a new link. */
-async function invite(candidateId, interviewId) {
+/**
+ * Invites the candidate; when they already have an open invitation to this interview, resends it for a new link.
+ * skipSignIn: your own site has already signed the candidate in (the Embed SDK case), so the link alone opens the
+ * interview, with no code emailed to them.
+ */
+async function invite(candidateId, interviewId, skipSignIn) {
   try {
-    return await api("POST", "/invitations", { candidateId, interviewId });
+    return await api("POST", "/invitations", { candidateId, interviewId, ...(skipSignIn && { skipSignIn: true }) });
   } catch (err) {
     if (err.code !== "invitation_active") throw err;
     const query = new URLSearchParams({ candidateId, interviewId, limit: "1" });
@@ -73,18 +78,20 @@ async function invite(candidateId, interviewId) {
 }
 
 async function main() {
-  const [email, name = email?.split("@")[0]] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const skipSignIn = args.includes("--skip-sign-in");
+  const [email, name = email?.split("@")[0]] = args.filter((a) => !a.startsWith("--"));
 
   if (!API_KEY) throw new Error("Set TESTEE_API_KEY in .env (see .env.example).");
 
-  if (!email) throw new Error('Usage: node --env-file=.env invite.mjs <email> ["Full Name"]');
+  if (!email) throw new Error('Usage: node --env-file=.env invite.mjs <email> ["Full Name"] [--skip-sign-in]');
   const interview = await findInterview();
   console.log(`Interview: ${interview.title} (${interview.id}), ${interview.durationMin} min`);
   const candidateId = await findOrCreateCandidate(email, name);
-  const { invitation, link } = await invite(candidateId, interview.id);
+  const { invitation, link } = await invite(candidateId, interview.id, skipSignIn);
 
   console.log(`\nInvitation ${invitation.id} (${invitation.status}), expires ${invitation.expiresAt}`);
-  console.log("We've emailed the candidate. The link is shown only this once:");
+  console.log(skipSignIn ? "The link alone signs the candidate in (no code). It is shown only this once:" : "We've emailed the candidate. The link is shown only this once:");
   console.log(link);
 }
 

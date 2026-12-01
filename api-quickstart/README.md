@@ -42,6 +42,16 @@ We've emailed the candidate. The link is shown only this once:
 https://interview.testee.ai/i/x9Qf...
 ```
 
+## Without the sign-in code (for the Embed SDK)
+
+When the candidate is already signed in on your own site (the [Embed SDK](../embed-react) case), add `--skip-sign-in`:
+the invitation is created with `skipSignIn: true`, and the link alone opens the interview, with no code to type. The
+results then record that your company verified the candidate.
+
+```sh
+node --env-file=.env invite.mjs jane@example.com "Jane Doe" --skip-sign-in
+```
+
 ## The same in Python
 
 `python/invite.py` does the same with `requests`:
@@ -51,6 +61,7 @@ cd python
 pip install -r requirements.txt
 set -a; . ../.env; set +a   # loads TESTEE_API_KEY and the rest into the shell
 python invite.py jane@example.com "Jane Doe"
+python invite.py jane@example.com "Jane Doe" --skip-sign-in   # for the Embed SDK
 ```
 
 ## The same with curl
@@ -77,6 +88,7 @@ curl -X POST "$API/invitations" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
   -d '{"candidateId":"cand_...","interviewId":"iv_..."}'
+# For the Embed SDK (the candidate is already signed in on your site): add "skipSignIn":true to that body.
 ```
 
 When you retry a POST after a timeout, send the same `Idempotency-Key` again (a new one for each new operation).

@@ -17,7 +17,7 @@ global `TesteeEmbed`.
 | `type` | When | Carries |
 | --- | --- | --- |
 | `ready` | The invitation opened in the frame | `invitationId` |
-| `login_required` | The sign-in code step is shown | `invitationId` |
+| `login_required` | The sign-in code step is shown (only for a link made without `skipSignIn`) | `invitationId` |
 | `started` | The interview started | `invitationId`, `sessionId` |
 | `completed` | The finished screen is shown (or the invitation was already completed) | `invitationId`, `sessionId` when they just finished |
 | `feedback_submitted` | The candidate sent the feedback form | `sessionId` |
@@ -34,8 +34,13 @@ frame at all; neither does a site that isn't allowed. Treat no `ready` within ab
 
 - Node.js 20.19 or newer (Vite 8).
 - A paid plan (the embed needs one) and a company admin to allow your site.
-- An invitation link: run [api-quickstart](../api-quickstart) with an email address you can read. The candidate signs
-  in inside the frame with the code we email to that address.
+- An invitation link created without the sign-in code: run [api-quickstart](../api-quickstart) with `--skip-sign-in`
+  (`skipSignIn: true`). Your site has already signed the candidate in, so the link alone opens the interview inside the
+  frame, with no code to type:
+
+  ```sh
+  node --env-file=.env invite.mjs jane@example.com "Jane Doe" --skip-sign-in
+  ```
 
 ## Run it
 
@@ -49,7 +54,8 @@ frame at all; neither does a site that isn't allowed. Treat no `ready` within ab
 
 ## In your own app
 
-- Create the invitation on your server and pass only its `link` to the page. Never put an API key in front-end code
+- Create the invitation on your server, after your own sign-in, with `skipSignIn: true`, and pass only its `link` to
+  the page. Never put an API key in front-end code
   (and never in a `VITE_` variable, which ends up in the browser).
 - Give the frame at least 1024 × 720 px for the desktop layout; narrower, the interview switches to its phone layout.
   On phones, let the container fill the screen and pass `height="100%"`.
