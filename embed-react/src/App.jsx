@@ -35,7 +35,6 @@ export default function App() {
 
     switch (e.type) {
       case "ready": // The invitation opened in the frame.
-      case "login_required": // Only for a link made without skipSignIn: the candidate is asked for the emailed code.
       case "started": // The interview started: e.sessionId is the session to fetch results for later.
         setStatus(e.type);
         break;
@@ -43,6 +42,10 @@ export default function App() {
         setStatus("completed");
         break;
       case "feedback_submitted": // The candidate sent the feedback form after the interview.
+        break;
+      case "login_required": // The link was made without skipSignIn: your site signs candidates in, not the interview.
+        setStatus("error");
+        setProblem("This link asks for a sign-in code. Create it with skipSignIn: true (api-quickstart --skip-sign-in).");
         break;
       case "error":
         setStatus("error");

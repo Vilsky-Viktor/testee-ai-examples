@@ -17,7 +17,7 @@ global `TesteeEmbed`.
 | `type` | When | Carries |
 | --- | --- | --- |
 | `ready` | The invitation opened in the frame | `invitationId` |
-| `login_required` | The sign-in code step is shown (only for a link made without `skipSignIn`) | `invitationId` |
+| `login_required` | The link asks for the sign-in code: it was made without `skipSignIn`, which an embed always needs (the example shows it as an error) | `invitationId` |
 | `started` | The interview started | `invitationId`, `sessionId` |
 | `completed` | The finished screen is shown (or the invitation was already completed) | `invitationId`, `sessionId` when they just finished |
 | `feedback_submitted` | The candidate sent the feedback form | `sessionId` |
