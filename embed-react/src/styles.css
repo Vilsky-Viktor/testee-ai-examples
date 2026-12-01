@@ -1,0 +1,33 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f5f6f8;
+  color: #1a1d21;
+}
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+form {
+  display: flex;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  padding: 8px 12px;
+  font: inherit;
+}
+button {
+  padding: 8px 16px;
+  font: inherit;
+}
+.problem {
+  color: #b42318;
+}
+.done {
+  color: #067647;
+}
+.events {
+  font-size: 13px;
+}
