@@ -1,0 +1,10 @@
+{
+  "name": "testee-api-quickstart",
+  "private": true,
+  "type": "module",
+  "description": "Invite a candidate to a testee interview and print the invitation link.",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "invite": "node --env-file=.env invite.mjs"
+  }
+}
