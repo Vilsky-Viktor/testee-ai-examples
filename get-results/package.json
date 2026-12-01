@@ -1,0 +1,10 @@
+{
+  "name": "testee-get-results",
+  "private": true,
+  "type": "module",
+  "description": "Print the results of finished testee interviews.",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "results": "node --env-file=.env results.mjs"
+  }
+}
